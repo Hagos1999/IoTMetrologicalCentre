@@ -69,3 +69,25 @@ Free GPIOs under A+: **none** (A0 analog pin free).
 ## 4. Power notes (for later phases)
 - SIM800L: separate 3.7–4.2 V supply, ≥2 A bursts, 1000 µF + 100 nF near module, common GND.
 - HY-SRF05, relays, RS485 sensors: 5 V / sensor-specified supply; common GND with ESP.
+
+## 5. ACTIVE interim allocation (D-006, ESP8266, Phases 1–5)
+
+| Phase | Module | Module pin | GPIO | Label | Voltage | Notes | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | DHT21 (AM2301) | VCC | — | 3V3 | 3.3 V | DHT21 works 3.3–5.5 V | **Tested OK** |
+| 1 | DHT21 (AM2301) | GND | — | GND | | | **Tested OK** |
+| 1 | DHT21 (AM2301) | DATA | 13 | D7 | 3.3 V | 10k pull-up DATA→3V3 (skip if module has one) | **Tested OK** |
+| 2 | HY-SRF05 | VCC | — | VU | 5 V | USB 5 V from LoLin VU pin | **Tested OK** |
+| 2 | HY-SRF05 | GND | — | GND | | Common ground | **Tested OK** |
+| 2 | HY-SRF05 | TRIG | 16 | D0 | 3.3 V drive OK | Moved from D3: SRF05 TRIG pulled GPIO0 LOW → no boot | **Moved, retest** |
+| 2 | HY-SRF05 | ECHO | 15 | D8 | 5 V → 1k/2k divider → 3.3 V | ECHO idles LOW, 2k to GND keeps D8 LOW at boot ✔ | **Tested OK** |
+| 2 | HY-SRF05 | OUT | — | — | | Not connected | — |
+| 3 | ADS1115 | VDD | — | 3V3 | 3.3 V | 3.3 V supply → I2C at 3.3 V, no level shifter; inputs max VDD+0.3 V | **Wiring proposed** |
+| 3 | ADS1115 | GND | — | GND | | Common ground | **Wiring proposed** |
+| 3 | ADS1115 | SCL | 5 | D1 | 3.3 V | Module pull-ups usually fitted | **Wiring proposed** |
+| 3 | ADS1115 | SDA | 4 | D2 | 3.3 V | | **Wiring proposed** |
+| 3 | ADS1115 | ADDR | — | GND | | I2C address 0x48 (confirm with I2C scan) | **Wiring proposed** |
+| 3 | ADS1115 | ALRT | — | — | | Not connected | — |
+| 3 | ADS1115 | A0 | — | — | ≤ 3.3 V | pH board output (pending pH board details) | Pending |
+
+Reserved for later phases: D5/D6 + D3 (DE/RE) = MAX485 (Phase 4). Spare: D4 (onboard LED).
