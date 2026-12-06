@@ -13,7 +13,7 @@
 | 4 | RS485 + Anemometer (Modbus RTU) → ThingSpeak (F5 m/s) | **Done** | 2026-12-03 | SN-3000-FSJT-N01, 4800 8N1, reg 0x0000 = m/s×10; re-addressed 1→2. Tested OK |
 | 5 | Wind vane on same RS485 bus → ThingSpeak (F6 deg + label) | **Done** | 2026-12-03 | SN-3000-FXJT-N01 addr 1, regs 0x0000 sector 0-7 / 0x0001 deg; 500 ms gap after anemometer poll. Tested OK |
 | 6 | 4-channel relay (F7 bitmask) | **Done (2 of 4 ch)** | 2026-12-03 | R1 D3 refill: ON <20 %, OFF at 100 %, fail-safe OFF if level stale 30 s. R2 D4 held OFF. IN3/4 need ESP32. Tested OK |
-| 7 | SIM800L | **7a Done, 7b in test** | 2026-12-06 | 7a: AT/SIM/CSQ 26/registered OK on 2x18650 (3.98 V). 7b: TinyGSM SMS commands (owner-only). Calls + GPRS later |
+| 7 | SIM800L | **7a–7d Done** | 2026-12-06 | 7a: AT/SIM/registered on 2x18650. 7b: SMS commands (up to 3 allowed numbers), replies + delivery reports, on Airtel (MTN SIM was barred). 7c: call owner when T > 30 C (re-arm < 29 C, max 1 / 30 min). Start-up SMS removed. 7d: GPRS backup to ThingSpeak (Airtel) tested OK |
 | 8 | Integration + hardening (opt. F8 status) | Not started | | Scheduler, WiFi reconnect, watchdog, README |
 
 ## Session log
@@ -34,3 +34,9 @@
 - **2026-12-05/06**
   - Phase 7a: SRF05 moved to 1-pin mode on D8 to free D0 (SRF05 now failing — parked). SIM800L on D4 (RX) / D0 (TX via 10k/20k). AT debug console worked, then module boot-looped (LED 9 blinks + pause): 4.5 V PSU via 1N5408 browned out on 2 A bursts. Fixed with 2x 18650 in parallel direct to SIM800L → registered, CSQ 26, 3.98 V.
   - Phase 7b: TinyGSM SMS command module (src/comms/sms_control) written.
+  - Phase 7b tested OK: greeting + `ALL` reply delivered via Airtel SIM. MTN SIM gave `+CMS ERROR: Call barred` (SIM-side). Added verbose send errors, SMSC print, delivery reports, up to 3 allowed numbers (OWNER_PHONE_2/3). Each SMS costs ~N6.
+  - Open: ThingSpeak `http=-1` on every upload since SIM800L added; SRF05 1-pin failing; NCC IMEI warning (30 days).
+  - Phase 7c tested OK: temperature alarm call (non-blocking ATD/ATH, 25 s ring). Removed start-up greeting SMS to save credit.
+  - Phase 7d tested OK: after 3 failed WiFi uploads → GPRS (Airtel APN internet.ng.airtel.com), entry 1466 via GPRS. First bundle gave DNS fail (+CDNSGIP: 0,8); worked after new bundle. Intervals back to 5 min. Watch: 2 resets during a 100 s GPRS connect (possible WDT).
+  - Phase 8 (optimisation) started: moving averages on all sensors (src/util/moving_average.h), vector average for vane; wind alarm call >= 6.5 m/s (30 s avg).
+  - Phase 8 (averaging + wind alarm call) tested OK 2026-12-06.

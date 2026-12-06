@@ -20,3 +20,5 @@ Name: `IoT Meteorological Centre`. Enable ALL 8 fields now (unused ones stay emp
 1 Temperature (C) · 2 Humidity (%) · 3 Ultrasonic level (TBD) · 4 pH · 5 Wind speed (m/s) ·
 6 Wind direction (deg) · 7 Relay states · 8 System status. Tick "Show Status" (text status for errors).
 After saving: copy Channel ID + Write API Key (API Keys tab) into include/secrets.h. Never commit the key.
+
+> Phase 8 (2026-12-06): all uploaded values are moving averages (T/H 6, level 5, pH 10, wind 6, direction 6 vector-averaged) over 5 s reads. Upload every 5 min via WiFi, or GPRS fallback.

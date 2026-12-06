@@ -8,4 +8,7 @@
 #define THINGSPEAK_CHANNEL_ID   0UL
 #define THINGSPEAK_WRITE_KEY    "XXXXXXXXXXXXXXXX"
 
-#define ALERT_PHONE_NUMBER   "+000000000000"
+#define ALERT_PHONE_NUMBER   "+000000000000"   // primary owner: gets greeting/alerts, can send commands
+// Optional extra phones allowed to send SMS commands (international format, +234...):
+// #define OWNER_PHONE_2        "+000000000000"
+// #define OWNER_PHONE_3        "+000000000000"
