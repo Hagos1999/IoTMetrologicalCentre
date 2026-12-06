@@ -79,15 +79,41 @@ Free GPIOs under A+: **none** (A0 analog pin free).
 | 1 | DHT21 (AM2301) | DATA | 13 | D7 | 3.3 V | 10k pull-up DATA→3V3 (skip if module has one) | **Tested OK** |
 | 2 | HY-SRF05 | VCC | — | VU | 5 V | USB 5 V from LoLin VU pin | **Tested OK** |
 | 2 | HY-SRF05 | GND | — | GND | | Common ground | **Tested OK** |
-| 2 | HY-SRF05 | TRIG | 16 | D0 | 3.3 V drive OK | Moved from D3: SRF05 TRIG pulled GPIO0 LOW → no boot | **Moved, retest** |
+| 2 | HY-SRF05 | TRIG | 16 | D0 | 3.3 V drive OK | Moved from D3: SRF05 TRIG pulled GPIO0 LOW → no boot | **Tested OK** |
 | 2 | HY-SRF05 | ECHO | 15 | D8 | 5 V → 1k/2k divider → 3.3 V | ECHO idles LOW, 2k to GND keeps D8 LOW at boot ✔ | **Tested OK** |
 | 2 | HY-SRF05 | OUT | — | — | | Not connected | — |
-| 3 | ADS1115 | VDD | — | 3V3 | 3.3 V | 3.3 V supply → I2C at 3.3 V, no level shifter; inputs max VDD+0.3 V | **Wiring proposed** |
-| 3 | ADS1115 | GND | — | GND | | Common ground | **Wiring proposed** |
-| 3 | ADS1115 | SCL | 5 | D1 | 3.3 V | Module pull-ups usually fitted | **Wiring proposed** |
-| 3 | ADS1115 | SDA | 4 | D2 | 3.3 V | | **Wiring proposed** |
-| 3 | ADS1115 | ADDR | — | GND | | I2C address 0x48 (confirm with I2C scan) | **Wiring proposed** |
+| 3 | ADS1115 | VDD | — | 3V3 | 3.3 V | 3.3 V supply → I2C at 3.3 V, no level shifter; inputs max VDD+0.3 V | **Tested OK** |
+| 3 | ADS1115 | GND | — | GND | | Common ground | **Tested OK** |
+| 3 | ADS1115 | SCL | 5 | D1 | 3.3 V | Module pull-ups usually fitted | **Tested OK** |
+| 3 | ADS1115 | SDA | 4 | D2 | 3.3 V | | **Tested OK** |
+| 3 | ADS1115 | ADDR | — | GND | | I2C address 0x48 (confirm with I2C scan) | **Tested OK** |
 | 3 | ADS1115 | ALRT | — | — | | Not connected | — |
-| 3 | ADS1115 | A0 | — | — | ≤ 3.3 V | pH board output (pending pH board details) | Pending |
+| 3 | ADS1115 | A0 | — | — | ≤ 3.3 V | From pH Po via 5k (top) / 10k (bottom) divider, ×2/3 | **Tested OK** |
+| 3 | HW-828 pH board | V+ | — | VU | 5 V | | **Tested OK** |
+| 3 | HW-828 pH board | G | — | GND | | | **Tested OK** |
+| 3 | HW-828 pH board | Po | — | divider → ADS A0 | 0–5 V | Never direct to ADS (VDD 3.3 V) | **Tested OK** |
+| 3 | HW-828 pH board | Do, To | — | — | | Not connected | — |
+| 4 | TTL↔RS485 auto-dir module | VCC | — | VU (5 V USB) | 5 V | TXD→D5 may be 5 V logic: measure; add 1k/2k divider if >3.6 V | **Tested OK** |
+| 4 | TTL↔RS485 auto-dir module | GND | — | GND | | | **Tested OK** |
+| 4 | TTL↔RS485 auto-dir module | TXD | 14 | D5 | 3.3 V | Module out → ESP RX (SoftwareSerial) | **Tested OK** |
+| 4 | TTL↔RS485 auto-dir module | RXD | 12 | D6 | 3.3 V | ESP TX → module in | **Tested OK** |
+| 4 | TTL↔RS485 auto-dir module | A+ / B− | — | anemometer yellow / blue | RS485 | Modbus addr 2 | **Tested OK** |
+| 5 | Wind vane (same bus) | A+ / B− | — | vane yellow / blue, parallel with anemometer | RS485 | Modbus addr 1; brown/black to same 10–30 V PSU, common GND | **Tested OK** |
+| 4 | TTL↔RS485 auto-dir module | Earth | — | external PSU (−) | | Optional, short bench cable can skip | **Tested OK** |
+| 4 | Anemometer SN-3000-FSJT-N01 | brown / black | — | ext PSU + / − | 10–30 V DC | PSU − tied to ESP GND | **Tested OK** |
 
-Reserved for later phases: D5/D6 + D3 (DE/RE) = MAX485 (Phase 4). Spare: D4 (onboard LED).
+| 6 | 4-ch relay board (active LOW) | IN1 | 0 | D3 | 3.3 V | Relay 1 = water-level rule. Board's opto LED pulls IN HIGH → D3 HIGH at boot ✔, relay OFF | **Tested OK** |
+| 6 | 4-ch relay board | IN2 | 2 | D4 | 3.3 V | **Freed in Phase 7** — IN2 disconnected (user uses IN1 only); D4 → SIM800L | — |
+| 6 | 4-ch relay board | VCC | — | 3V3 | 3.3 V | Opto side at 3.3 V so a 3.3 V HIGH fully turns the relay OFF | **Tested OK** |
+| 6 | 4-ch relay board | JD-VCC | — | VU (5 V) | 5 V | Remove VCC–JD-VCC jumper; relay coils from 5 V | **Tested OK** |
+| 6 | 4-ch relay board | GND | — | GND | | | **Tested OK** |
+| 6 | 4-ch relay board | IN3 / IN4 | — | not connected | | No pins left on ESP8266 (ESP32 later) | — |
+
+| 7 | HY-SRF05 (1-pin mode) | TRIG (trigger + echo) | 15 | D8 | 5 V ↔ 3.3 V | Sensor TRIG —1k— D8 —2k— GND (reuse existing ECHO divider; works both directions). ECHO pin unconnected | **Wiring proposed** |
+| 7 | HY-SRF05 (1-pin mode) | OUT (mode) | — | GND | | Tie to GND = single-pin mode (SRF05 convention; verify on HY clone) | **Wiring proposed** |
+| 7 | SIM800L (red mini) | TXD | 2 | D4 | 2.8 V out | → ESP RX (SoftwareSerial, needs interrupt pin; D0 has none). Idles HIGH → D4 HIGH at boot ✔ | **Tested OK** |
+| 7 | SIM800L (red mini) | RXD | 16 | D0 | 3.3 → ~2.2 V | D0 —10k— SIM RXD —20k— GND (SIM RXD must stay < 2.8 V) | **Tested OK** |
+| 7 | SIM800L (red mini) | VCC / GND | — | 2x 18650 in parallel (3.7–4.2 V), direct, no diode | 3.7–4.2 V | Optional 1000 µF at module. **Never** from 3V3/VU. GND to ESP GND | **Tested OK** |
+| 7 | SIM800L (red mini) | RST | — | not connected | | Internal pull-up | — |
+
+Spare pins: none (A0 only).

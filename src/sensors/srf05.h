@@ -1,7 +1,8 @@
 #pragma once
 #include <Arduino.h>
 
-// HY-SRF05 ultrasonic distance sensor, TRIG/ECHO mode (portable: ESP8266 / ESP32).
+// HY-SRF05 ultrasonic distance sensor (portable: ESP8266 / ESP32).
+// 2-pin mode: trigPin != echoPin. 1-pin mode (OUT/mode pin tied to GND): pass the same pin twice.
 struct Srf05Reading {
   bool  valid;
   float distanceCm;

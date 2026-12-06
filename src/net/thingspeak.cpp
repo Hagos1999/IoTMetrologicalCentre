@@ -5,15 +5,15 @@
 
 namespace ThingSpeak {
 
-bool upload(float field1, float field2, float field3, float field4) {
+bool upload(float field1, float field2, float field3, float field4, float field5, float field6, float field7) {
   if (WiFi.status() != WL_CONNECTED) {
     Serial.println("[TS] skipped: WiFi down");
     return false;
   }
 
-  const float f[4] = {field1, field2, field3, field4};
+  const float f[7] = {field1, field2, field3, field4, field5, field6, field7};
   String query;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 7; i++) {
     if (!isnan(f[i])) query += "&field" + String(i + 1) + "=" + String(f[i], 2);
   }
   if (query.length() == 0) {

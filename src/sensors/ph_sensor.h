@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // Analog pH board (HW-828 / PH-4502C style) read through ADS1115.
-// Two-point linear calibration: voltage at pH 7 and at pH 4 (Po volts, after divider undo).
+// Two-point linear calibration: Po volts (divider compensated) at two known pH values.
 struct PhReading {
   bool  valid;
   float poVolts;   // pH board Po voltage (divider compensated)
@@ -11,8 +11,8 @@ struct PhReading {
 
 struct PhCalibration {
   bool  calibrated;
-  float voltsAtPh7;
-  float voltsAtPh4;
+  float phA, voltsA;   // reference point A
+  float phB, voltsB;   // reference point B
 };
 
 namespace PhSensor {

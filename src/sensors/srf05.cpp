@@ -12,7 +12,10 @@ namespace {
     digitalWrite(g_trig, HIGH);
     delayMicroseconds(10);
     digitalWrite(g_trig, LOW);
-    return pulseIn(g_echo, HIGH, ECHO_TIMEOUT_US);
+    if (g_trig == g_echo) pinMode(g_echo, INPUT);   // 1-pin mode: same wire returns the echo
+    unsigned long us = pulseIn(g_echo, HIGH, ECHO_TIMEOUT_US);
+    if (g_trig == g_echo) { pinMode(g_trig, OUTPUT); digitalWrite(g_trig, LOW); }
+    return us;
   }
 }
 
@@ -21,9 +24,9 @@ namespace Srf05 {
 void begin(uint8_t trigPin, uint8_t echoPin) {
   g_trig = trigPin;
   g_echo = echoPin;
-  pinMode(g_trig, OUTPUT);
   digitalWrite(g_trig, LOW);
-  pinMode(g_echo, INPUT);
+  pinMode(g_trig, OUTPUT);
+  if (g_echo != g_trig) pinMode(g_echo, INPUT);
 }
 
 Srf05Reading read(float airTempC) {

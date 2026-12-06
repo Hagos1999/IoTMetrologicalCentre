@@ -9,10 +9,10 @@
 | 1 | Temperature | °C | 1 | **Live** |
 | 2 | Relative humidity | % | 1 | **Live** |
 | 3 | Water level | % full | 2 | **Live** |
-| 4 | pH | pH | 3 | Planned |
-| 5 | Wind speed | m/s | 4 | Planned |
-| 6 | Wind direction | degrees | 5 | Planned |
-| 7 | Relay states (bitmask) | — | 6 | Optional |
+| 4 | pH | pH | 3 | **Live — APPROXIMATE/unreliable** (probe drifts; redo calib with buffers) |
+| 5 | Wind speed | m/s | 4 | **Live** (0.1 m/s resolution) |
+| 6 | Wind direction | degrees | 5 | **Live** (8 sectors, 45° steps; 0 = N) |
+| 7 | Relay states (bitmask) | bit0 = R1 refill, bit1 = R2 (0–3) | 6 | **Live** |
 | 8 | System status / error counters | — | 8 | Optional |
 
 ## Channel setup (New Channel form — screenshot: docs/images/thingspeak_new_channel.png)

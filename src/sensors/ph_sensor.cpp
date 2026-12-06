@@ -4,7 +4,7 @@
 namespace {
   uint8_t g_ch = 0;
   float g_gain = 1.0f;
-  PhCalibration g_cal{false, NAN, NAN};
+  PhCalibration g_cal{false, NAN, NAN, NAN, NAN};
   const int SAMPLES = 10;
 }
 
@@ -30,9 +30,9 @@ PhReading read() {
   if (r.poVolts < 0.05f || r.poVolts > 5.2f) return r;
   r.valid = true;
 
-  if (g_cal.calibrated && fabsf(g_cal.voltsAtPh4 - g_cal.voltsAtPh7) > 0.05f) {
-    float slope = (4.0f - 7.0f) / (g_cal.voltsAtPh4 - g_cal.voltsAtPh7);  // pH per volt
-    float ph = 7.0f + (r.poVolts - g_cal.voltsAtPh7) * slope;
+  if (g_cal.calibrated && fabsf(g_cal.voltsB - g_cal.voltsA) > 0.05f) {
+    float slope = (g_cal.phB - g_cal.phA) / (g_cal.voltsB - g_cal.voltsA);  // pH per volt
+    float ph = g_cal.phA + (r.poVolts - g_cal.voltsA) * slope;
     if (ph >= 0.0f && ph <= 14.0f) r.ph = ph;
   }
   return r;
