@@ -32,8 +32,8 @@ static const uint32_t SIM_BAUD = 9600;            // SIM800 auto-bauds on first 
 static const uint8_t I2C_SDA_PIN = D2;            // GPIO4
 static const uint8_t I2C_SCL_PIN = D1;            // GPIO5
 static const uint8_t ADS1115_ADDR = 0x48;         // ADDR -> GND
-static const uint8_t RS485_RX_PIN = D5;           // GPIO14 <- module TXD
-static const uint8_t RS485_TX_PIN = D6;           // GPIO12 -> module RXD
+static const uint8_t RS485_RX_PIN = D6;           // GPIO14 <- module TXD
+static const uint8_t RS485_TX_PIN = D5;           // GPIO12 -> module RXD
 static const uint8_t PH_ADS_CHANNEL = 0;          // pH Po -> divider -> A0
 static const uint32_t RS485_BAUD = 4800;         // anemometer factory default (datasheet)
 // Both sensors ship at address 1. The vane has no documented address register, so the
@@ -368,6 +368,15 @@ void loop() {
                              vaneFresh ? lastVaneDeg : NAN,
                              (float)(Relay::get(0) ? 1 : 0)};   // F7 relay bitmask
     String path = ThingSpeak::buildPath(fields);
+    // WiFi not connected at all (router off, wrong SSID/password) -> GPRS straight away,
+    // no need to wait for 3 failed uploads.
+    if (!useGprs && !WifiConn::connected()) {
+      useGprs = true;
+      wifiFails = 0;
+      lastWifiRetest = now;
+      lastGprsUpload = 0;   // upload via GPRS right away (this cycle)
+      Serial.println("[NET] WiFi not connected -> using GPRS");
+    }
     if (path.length() == 0) {
       Serial.println("[TS] skipped: no valid fields");
     } else if (!useGprs) {
